@@ -1,0 +1,30 @@
+{
+  "name": "chromium-tabs-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local MCP server plus Chromium extension that lets an AI agent list, open, close, move and group browser tabs.",
+  "workspaces": [
+    "shared",
+    "server",
+    "extension"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build -w server && npm run build -w extension",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:e2e": "vitest run --project e2e"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.9",
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "puppeteer": "^25.19.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Chromium Tabs MCP – Options</title>
+    <style>
+      body { font: 14px system-ui, sans-serif; max-width: 520px; margin: 2em auto; padding: 0 1em; }
+      label { display: block; margin-top: 1em; font-weight: 600; }
+      input[type="text"], input[type="password"], input[type="number"] { width: 100%; padding: 6px; box-sizing: border-box; }
+      .row { font-weight: normal; margin-top: 1em; }
+      button { margin-top: 1.2em; padding: 6px 14px; }
+      small { color: #666; display: block; margin-top: 4px; }
+      #state { margin-top: 1.5em; padding: 8px; border-radius: 4px; background: #eee; }
+      #state.ok { background: #d8f3dc; }
+    </style>
+  </head>
+  <body>
+    <h1>Chromium Tabs MCP</h1>
+    <label for="token">Token</label>
+    <input id="token" type="password" autocomplete="off" />
+    <small>Printed by <code>node server/dist/index.js --init</code>.</small>
+    <label for="port">Port</label>
+    <input id="port" type="number" min="1" max="65535" />
+    <label class="row">
+      <input id="incognito" type="checkbox" /> Include incognito windows
+      <small id="incognitoNote"></small>
+    </label>
+    <button id="save">Save</button>
+    <div id="state">Checking connection…</div>
+    <script src="options.js"></script>
+  </body>
+</html>
