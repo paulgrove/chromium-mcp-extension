@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync } from "node:fs";
 
 mkdirSync("dist", { recursive: true });
 await build({
@@ -12,3 +12,4 @@ await build({
 });
 copyFileSync("manifest.json", "dist/manifest.json");
 copyFileSync("src/options.html", "dist/options.html");
+cpSync("icons", "dist/icons", { recursive: true });

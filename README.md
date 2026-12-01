@@ -20,6 +20,20 @@ The extension requests only `tabs`, `tabGroups`, `storage` and `alarms`: no page
    ```
 5. Ask the agent to call `status`; it should report the extension as connected.
 
+## Share one server across Codex sessions
+
+After pairing the extension, run `node server/dist/index.js --http` as a long-lived process. Use the same port as the extension. A running stdio instance must release that port before the HTTP server can start.
+
+Replace the `chromium-tabs` registration in `~/.codex/config.toml` with the following and start a new Codex session.
+
+```toml
+[mcp_servers.chromium-tabs]
+url = "http://127.0.0.1:9230/mcp"
+http_headers_helper = "node /abs/path/server/dist/index.js --mcp-headers"
+```
+
+The helper reads the local pairing token and derives the HTTP credential, so the Codex config contains no secret. All Codex sessions using the URL share the same browser connection.
+
 ## Tools
 
 `status`, `list_windows`, `list_tabs`, `open_tabs`, `move_tabs`, `close_tabs`, `reopen_closed`, `focus_window`, `group_tabs`, `ungroup_tabs`. Batch tools take up to 200 IDs and return a per-item result. See the tool descriptions and [AGENTS.md](AGENTS.md) for the agent recipe.
@@ -34,7 +48,7 @@ The extension requests only `tabs`, `tabGroups`, `storage` and `alarms`: no page
 
 ## Limitations (v1)
 
-- One server per port: a second server exits with a clear message. A shared daemon is future work.
+- One server process per port. Run it in HTTP mode to share it across agent sessions.
 - One browser at a time: a newer extension connection replaces the older one (`status` shows which). The replaced extension waits 5 minutes before retrying so two browsers do not fight over the connection.
 - A tab opened a moment ago may briefly report an empty URL and title while it starts loading.
 - `focus_window` can fail where the OS refuses focus changes (some Wayland setups); it then reports an error rather than success.

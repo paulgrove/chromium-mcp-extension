@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import puppeteer, { type Browser } from "puppeteer";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { EXTENSION_ID } from "@ctm/shared";
 
 const root = resolve(import.meta.dirname, "..");
 const serverJs = join(root, "server/dist/index.js");
@@ -54,7 +55,10 @@ beforeAll(async () => {
     enableExtensions: [extDir],
     args: ["--no-sandbox"],
   });
-  const sw = await browser.waitForTarget((t) => t.type() === "service_worker" && t.url().includes("background.js"), { timeout: 20000 });
+  const sw = await browser.waitForTarget(
+    (target) => target.type() === "service_worker" && target.url() === `chrome-extension://${EXTENSION_ID}/background.js`,
+    { timeout: 20000 },
+  );
   const worker = await sw.worker();
   await worker!.evaluate(
     (token: string, port: number) => chrome.storage.local.set({ token, port }),

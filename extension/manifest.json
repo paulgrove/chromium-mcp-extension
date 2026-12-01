@@ -5,6 +5,12 @@
   "description": "Lets a local MCP server list, open, close, move and group your tabs and windows. No page content is ever accessed.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA15U15kxzFcB4cjLpHudFSDwEngvOi8X0eroza3mWpBuWDwxQ2flJ9Gn5zEWdnccDiXguBlGA9PztvQ/DZC31GDZHOU/+Eb/KDGADZhIiXzlX5xrmXipQPEu6RbP8fvSHfSzgU4uIXFF3eXKWwH/uh5ebPwUedNrfsBwtA9PfOaXrkAMBbMKCk5RzukNBnxp8E+Ixz7yBj0aGPu+A46sSxg60xCjRk8RajEarj2D3/esyBZVZoVgP5CcaCAqMcJe4KxwoLnHsFdykSi4F2aJgitIBLAwlGMl2xDMDkJCdrUNi2eXHSvqRNv2n8/G/8JN1esa5Pa6y3g91kuGTbuOfjwIDAQAB",
   "minimum_chrome_version": "121",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "permissions": ["tabs", "tabGroups", "storage", "alarms"],
   "background": { "service_worker": "background.js" },
   "options_ui": { "page": "options.html", "open_in_tab": true },

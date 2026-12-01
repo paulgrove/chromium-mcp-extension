@@ -1,5 +1,5 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
-import { createServer, type Server } from "node:http";
+import { createServer, type RequestListener, type Server } from "node:http";
 import { WebSocketServer, type WebSocket } from "ws";
 import {
   CLOSE_AUTH,
@@ -34,6 +34,7 @@ export interface BridgeOptions {
   allowedOrigin?: string;
   timeoutMs?: number;
   helloTimeoutMs?: number;
+  onRequest?: RequestListener;
 }
 
 interface Pending {
@@ -63,9 +64,9 @@ export class Bridge implements BridgeLike {
   constructor(private opts: BridgeOptions) {
     this.timeoutMs = opts.timeoutMs ?? REQUEST_TIMEOUT_MS;
     this.allowedOrigin = opts.allowedOrigin ?? EXTENSION_ORIGIN;
-    this.http = createServer((_req, res) => {
+    this.http = createServer(opts.onRequest ?? ((_req, res) => {
       res.writeHead(404).end();
-    });
+    }));
     this.wss = new WebSocketServer({
       server: this.http,
       verifyClient: (info, cb) => {

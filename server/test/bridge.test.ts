@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import WebSocket from "ws";
 import { Bridge, NOT_CONNECTED_MESSAGE } from "../src/bridge.js";
+import { ClosedLog } from "../src/closedLog.js";
+import { handleMcpRequest, mcpAuthorization } from "../src/http.js";
 
 const ORIGIN = "chrome-extension://testextensionid";
 const TOKEN = "secret-token";
@@ -36,6 +40,39 @@ afterEach(async () => {
 });
 
 describe("bridge", () => {
+  it("serves two authenticated MCP clients through one browser connection", async () => {
+    const Authorization = mcpAuthorization(TOKEN);
+    const log = new ClosedLog("unused-by-status.jsonl");
+    const port = await start({
+      onRequest: (req, res) => void handleMcpRequest(req, res, { bridge, log }, Authorization, port),
+    });
+    const url = new URL(`http://127.0.0.1:${port}/mcp`);
+    expect((await fetch(url, { method: "POST" })).status).toBe(401);
+    expect((await fetch(url, { method: "POST", headers: { Authorization, Origin: "https://example.com" } })).status).toBe(403);
+
+    const { ws } = await connect(port);
+    ws.on("message", (data) => {
+      const message = JSON.parse(data.toString());
+      if (message.op === "status") {
+        const result = { browser: { name: "Brave", version: "1.2" }, windows: 1, tabs: 2 };
+        ws.send(JSON.stringify({ id: message.id, ok: true, result }));
+      }
+    });
+
+    const clients = ["first", "second"].map((name) => new Client({ name, version: "1.0.0" }));
+    try {
+      await Promise.all(clients.map((client) =>
+        client.connect(new StreamableHTTPClientTransport(url, { requestInit: { headers: { Authorization } } })),
+      ));
+      const results = await Promise.all(clients.map((client) => client.callTool({ name: "status" })));
+      for (const result of results) {
+        expect(result).toMatchObject({ content: [{ type: "text", text: expect.stringContaining('"connected":true') }] });
+      }
+    } finally {
+      await Promise.all(clients.map((client) => client.close()));
+    }
+  });
+
   it("accepts a valid token and reports the browser", async () => {
     const port = await start();
     const r = await connect(port);

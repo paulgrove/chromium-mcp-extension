@@ -5,6 +5,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { DEFAULT_PORT, EXTENSION_ID } from "@ctm/shared";
 import { Bridge } from "./bridge.js";
 import { ClosedLog, dataDir } from "./closedLog.js";
+import { handleMcpRequest, mcpAuthorization } from "./http.js";
 import { buildMcpServer } from "./server.js";
 
 function arg(name: string): string | undefined {
@@ -42,8 +43,19 @@ async function main() {
     process.exit(1);
   }
   const token = readFileSync(tokenFile, "utf8").trim();
+  if (process.argv.includes("--mcp-headers")) {
+    console.log(JSON.stringify({ Authorization: mcpAuthorization(token) }));
+    return;
+  }
 
-  const bridge = new Bridge({ token, port });
+  const httpMode = process.argv.includes("--http");
+  const authorization = httpMode ? mcpAuthorization(token) : "";
+  const log = new ClosedLog(join(dir, "closed.jsonl"));
+  const bridge: Bridge = new Bridge({
+    token,
+    port,
+    onRequest: httpMode ? (req, res) => void handleMcpRequest(req, res, { bridge, log }, authorization, port) : undefined,
+  });
   try {
     await bridge.listen();
   } catch (e: any) {
@@ -58,14 +70,17 @@ async function main() {
     process.exit(1);
   }
 
-  const server = buildMcpServer({ bridge, log: new ClosedLog(join(dir, "closed.jsonl")) });
-  await server.connect(new StdioServerTransport());
-  console.error(`chromium-tabs MCP server ready; bridge on 127.0.0.1:${port}`);
-
   const shutdown = () => bridge.close().finally(() => process.exit(0));
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
-  process.stdin.on("end", shutdown);
+  if (httpMode) {
+    console.error(`chromium-tabs MCP server ready at http://127.0.0.1:${port}/mcp`);
+  } else {
+    const server = buildMcpServer({ bridge, log });
+    await server.connect(new StdioServerTransport());
+    process.stdin.on("end", shutdown);
+    console.error(`chromium-tabs MCP server ready; bridge on 127.0.0.1:${port}`);
+  }
 }
 
 main().catch((e) => {
